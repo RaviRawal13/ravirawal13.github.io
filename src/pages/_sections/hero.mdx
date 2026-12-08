@@ -1,0 +1,108 @@
+import Link from '@docusaurus/Link';
+import { ASSETS } from '@site/src/data/portfolioData';
+import { SmartImage } from '@site/src/components/SmartImage';
+
+export const heroMetrics = [
+  { value: '14+ yrs', label: 'Distributed infrastructure' },
+  { value: '1.4M ops/s', label: '14-region Raft throughput' },
+  { value: '99.999%', label: 'Control-plane availability' },
+  { value: '40 TB', label: 'Live metadata migrated' },
+];
+
+<section aria-labelledby="hero-heading" className="flex flex-col gap-gutter-xl pt-2 md:pt-6">
+  <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+    <div className="lg:col-span-8 flex flex-col justify-between gap-gutter-lg items-start">
+      <div className="flex flex-col gap-gutter-lg items-start">
+        <p className="font-mono text-mono-sm text-light-primary dark:text-dark-primary m-0">
+          {'Principal Engineer · Distributed Systems · San Francisco'}
+        </p>
+
+        <h1
+          id="hero-heading"
+          className="font-display font-expressive text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance max-w-2xl m-0"
+        >{'Architecting resilient storage and consensus infrastructure.'}</h1>
+
+        <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-[60ch] text-pretty m-0">
+          {"I'm Elena Chen, a Principal Engineer at Aether Cloud. Over the past 14 years, I've designed multi-region storage engines, deterministic consensus layers, and high-throughput control planes serving millions of requests per second."}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg whitespace-nowrap shrink-0 cursor-pointer border-0 transition-transform transition-opacity duration-state-change ease-state-change hover:-translate-y-0.5 hover:opacity-92 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
+          >{'Get in touch'}</button>
+
+          <Link
+            to="/experience"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg glass-bento text-light-on-surface dark:text-dark-on-surface font-label text-label-lg whitespace-nowrap shrink-0 no-underline hover:no-underline hover:border-light-primary dark:hover:border-dark-primary hover:-translate-y-0.5 active:translate-y-0"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{'description'}</span>
+            <span>{'Experience & CV'}</span>
+          </Link>
+
+          <Link
+            to="/talks/qcon-london-2025#1"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary whitespace-nowrap shrink-0 no-underline hover:no-underline transition-colors duration-state-change"
+          >
+            <span>{'Latest keynote deck'}</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{'slideshow'}</span>
+          </Link>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant w-full text-label-lg">
+        {[
+          { label: 'GitHub', href: 'https://github.com' },
+          { label: 'LinkedIn', href: 'https://linkedin.com' },
+          { label: 'X / Twitter', href: 'https://x.com' },
+          { label: 'Google Scholar', href: 'https://scholar.google.com' },
+        ].map((profile) => (
+          <a
+            key={profile.label}
+            href={profile.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1 font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change whitespace-nowrap shrink-0 no-underline hover:no-underline"
+          >
+            <span>{profile.label}</span>
+            <span
+              className="material-symbols-outlined text-[14px] opacity-65 transition-transform duration-state-change group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+              aria-hidden="true"
+            >{'north_east'}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div className="lg:col-span-4 flex flex-col">
+      <div className="group flex-1 rounded-2xl overflow-hidden glass-bento min-h-[300px] lg:min-h-0">
+        <SmartImage
+          src={ASSETS.portrait}
+          alt="Portrait of Elena Chen, Principal Distributed Systems Engineer"
+          fallbackTitle="Elena Chen"
+          fallbackSubtitle="Principal Systems Engineer"
+          className="w-full h-full aspect-square lg:aspect-auto object-cover object-top transition-transform duration-surface-enter ease-surface-enter group-hover:scale-[1.02]"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div className="grid grid-cols-2 lg:grid-cols-4 rounded-2xl glass-bento overflow-hidden">
+    {heroMetrics.map((item, idx) => (
+      <div
+        key={item.label}
+        className={`px-6 py-5 flex flex-col gap-1 ${
+          idx % 2 === 1 ? 'border-l border-light-outline-variant dark:border-dark-outline-variant' : ''
+        } ${idx >= 2 ? 'border-t lg:border-t-0 lg:border-l border-light-outline-variant dark:border-dark-outline-variant' : ''}`}
+      >
+        <span className="font-display font-expressive-soft text-[22px] leading-tight font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
+          {item.value}
+        </span>
+        <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {item.label}
+        </span>
+      </div>
+    ))}
+  </div>
+</section>
