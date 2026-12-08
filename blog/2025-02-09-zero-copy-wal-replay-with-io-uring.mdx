@@ -1,0 +1,25 @@
+---
+slug: zero-copy-wal-replay-with-io-uring
+title: Zero-Copy WAL Replay with io_uring
+description: Benchmarks and failure modes from migrating our write-ahead log off buffered POSIX I/O.
+authors: [elena]
+tags: [io_uring, WAL, Storage Engines]
+topic: storage
+topic_label: Storage
+---
+
+## 01. The Hidden Cost of Buffered POSIX Writes
+
+Under concurrent compaction, POSIX `pwrite`/`fsync` calls contend on kernel inode and page-cache locks, causing unexpected write-ahead log tail spikes even on idle NVMe lanes.
+
+Switching to `O_DIRECT` with registered `io_uring` submission queues moves batching into user space and bypasses redundant kernel buffer copies.
+
+## 02. Registered Buffers & Completion Polling
+
+Pre-registering 64MB slab buffers with `IORING_REGISTER_BUFFERS` eliminated per-I/O page pinning overhead and reduced WAL append CPU usage by 38% across sustained 4GB/s bursts.
+
+```c
+sqe.opcode = IORING_OP_WRITE_FIXED;
+sqe.buf_index = slab_slot_id;
+sqe.flags |= IOSQE_IO_DRAIN; // serialize segment rollovers
+```

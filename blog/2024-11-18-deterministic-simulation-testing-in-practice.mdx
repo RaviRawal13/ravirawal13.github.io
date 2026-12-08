@@ -1,0 +1,19 @@
+---
+slug: deterministic-simulation-testing-in-practice
+title: Deterministic Simulation Testing in Practice
+description: How virtualizing time, disk, and network packets uncovered 17 subtle split-brain bugs.
+authors: [elena]
+tags: [Simulation, Rust, Fault Injection]
+topic: consensus
+topic_label: Consensus
+---
+
+## 01. Virtualizing Clocks, Disks, and Sockets
+
+Distributed consensus bugs hide in rare interleavings: a dropped packet paired with a delayed `fsync` and a clock jump. Integration tests on real clusters almost never reproduce the exact timing window twice.
+
+By abstracting time, network transport, and NVMe flush ordering behind a seeded PRNG trait, every bug becomes 100% deterministic from a single 64-bit seed.
+
+## 02. Seeded Fault Matrices in CI
+
+Running 100,000 simulated cluster-years nightly uncovered 17 pre-launch bugs—including asymmetric partition leader leases and stale snapshot truncation races—that standard Jepsen runs had missed.

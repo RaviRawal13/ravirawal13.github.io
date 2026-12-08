@@ -1,0 +1,13 @@
+---
+slug: idempotency-keys-at-financial-scale
+title: Idempotency Keys at Financial Scale
+description: State-machine recovery points and atomic side-effect boundaries in payment pipelines.
+authors: [elena]
+tags: [Idempotency, Payments, PostgreSQL]
+topic: architecture
+topic_label: Architecture
+---
+
+## 01. Atomic Recovery Points Across External RPCs
+
+An idempotency key is not just a cache lookup—it is a durable state-machine journal. Separating atomic phase transitions from external network calls ensures retries always resume safely from the last committed checkpoint.

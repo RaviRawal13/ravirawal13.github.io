@@ -1,0 +1,28 @@
+---
+slug: follower-reads-without-stale-leases
+title: Follower Reads Without Stale Leases
+description: Clock-bound assumptions vs. commit-index read barriers in multi-region Raft clusters.
+authors: [elena]
+tags: [Raft, Linearizability, Multi-Region]
+topic: consensus
+topic_label: Consensus
+---
+
+## 01. Why Leader Leases Fail During Clock Drift
+
+Time-based leader leases promise zero-RTT local reads by guaranteeing the old leader cannot be replaced before its lease expires. Yet virtualized hypervisors routinely pause vCPUs or drift NTP clocks beyond conservative bounds during host live-migrations.
+
+When a leader lease outlives an election in a partitioned region, stale reads silently violate external consistency.
+
+## 02. Lightweight Commit-Index Read Barriers
+
+Instead of trusting local wall clocks for safety, regional followers query the shard leader via batched ReadIndex heartbeats—receiving only an 8-byte monotonic commit index before serving from their local state machine.
+
+Amortizing ReadIndex checks across 2ms micro-batches preserves linearizable guarantees with zero extra disk writes and less than 4ms cross-AZ overhead.
+
+```rust
+// Follower local read barrier
+let required_index = leader.confirm_commit_index().await?;
+follower_state_machine.wait_until_applied(required_index).await?;
+return follower_state_machine.read_local(key);
+```

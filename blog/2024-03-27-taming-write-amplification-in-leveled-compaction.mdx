@@ -1,0 +1,13 @@
+---
+slug: taming-write-amplification-in-leveled-compaction
+title: Taming Write Amplification in Leveled Compaction
+description: Dynamic level-size ratios and rate-limited background I/O for predictable NVMe wear.
+authors: [elena]
+tags: [LSM-Tree, Compaction, NVMe]
+topic: storage
+topic_label: Storage
+---
+
+## 01. Tuning Level Ratios for Mixed Workloads
+
+Fixed 10x level multipliers minimize space amplification at the cost of repeated SSTable rewrites on skew-heavy keyspaces. Dynamically adapting level sizes based on tombstone density cut SSD write amplification by 35%.

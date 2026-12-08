@@ -1,0 +1,19 @@
+---
+slug: writing-architectural-rfcs-that-actually-ship
+title: Writing Architectural RFCs That Actually Ship
+description: Structuring failure-mode matrices, migration rollbacks, and explicit non-goals for 90-person orgs.
+authors: [elena]
+tags: [RFCs, Leadership, Migrations]
+topic: architecture
+topic_label: Architecture
+---
+
+## 01. Lead With Failure Modes and Rollbacks
+
+Most stalled RFCs describe the happy path in exhaustive detail while hand-waving dual-write cutovers and rollback triggers. At scale, the migration path is often harder than the steady-state design.
+
+Every RFC in our storage org begins with explicit invariants, blast-radius bounds, and a step-by-step abort protocol.
+
+## 02. Explicit Non-Goals Prevent Scope Creep
+
+Listing what a system deliberately refuses to solve aligns partner teams early and keeps multi-quarter infrastructure projects shippable.

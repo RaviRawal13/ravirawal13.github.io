@@ -1,0 +1,58 @@
+---
+slug: why-tail-latency-compounds-in-fan-out-rpcs
+title: Why Tail Latency Compounds in Fan-Out RPCs
+description: Modeling hedged requests, adaptive timeouts, and queue-depth backpressure in production.
+featured_summary: When a single user request fans out across 30 storage shards, even a 1% slow-node rate turns into a 26% p99 degradation. Here is how we model hedged requests, adaptive timeouts, and queue-depth backpressure in production.
+authors: [elena]
+tags: [Fan-Out RPC, Hedged Requests, Backpressure]
+topic: latency
+topic_label: Latency
+featured: true
+---
+
+import { BenchmarkStrip } from '@site/src/components/BenchmarkStrip';
+
+## 01. The Amplification Math of Fan-Out
+
+In a monolithic database, p99 latency is mostly a property of a single node's I/O queue. In a sharded metadata plane, a coordinator waits for the slowest of N independent RPCs before returning to the caller.
+
+If every shard has a 1% probability of hitting a garbage-collection pause or NVMe compaction stall during a 10ms window, the probability that at least one shard in a 30-way fan-out is slow jumps to 26%. At 100 shards, it exceeds 63%.
+
+```text
+P(request_slow) = 1 - (1 - p_shard)^N
+// N = 30 shards, p_shard = 0.01  =>  26.0% slow requests
+// N = 100 shards, p_shard = 0.01 =>  63.4% slow requests
+```
+
+## 02. Hedged Requests Without Retry Storms
+
+Naive hedging—sending a duplicate read to a replica after a fixed 5ms timer—works until a cluster-wide slowdown hits. When every shard slows down simultaneously, fixed timers double traffic at the exact moment capacity is lowest.
+
+We replaced fixed hedge timers with a per-coordinator token bucket capped at 5% of baseline read QPS, paired with an exponential moving average of each shard's p95 response time.
+
+<BenchmarkStrip
+  items={[
+    {
+      label: 'BASELINE (NO HEDGE)',
+      value: '84ms p99',
+      subtext: '1.00x read load',
+    },
+    {
+      label: 'FIXED 5MS TIMER',
+      value: '23ms p99',
+      subtext: '1.92x load under brownout',
+    },
+    {
+      label: 'ADAPTIVE BUCKET',
+      value: '19ms p99',
+      subtext: '1.04x capped overhead',
+      highlighted: true,
+    },
+  ]}
+/>
+
+## 03. Queue-Depth Backpressure
+
+Hedging alone only masks isolated slowness. To prevent queue buildup from cascading across shards, every storage node attaches its current in-flight queue depth and remaining deadline budget to RPC response trailers.
+
+Coordinators use those trailers to route follower reads away from compacting replicas before latency spikes become visible to callers.
