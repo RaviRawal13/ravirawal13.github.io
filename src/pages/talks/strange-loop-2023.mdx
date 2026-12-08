@@ -1,0 +1,269 @@
+---
+title: Systems We Built, Systems We Retired — Strange Loop 2023
+description: Interactive 7-slide retrospective deck by Elena Chen on formal modeling, recognizing premature consensus, and retiring legacy storage engines cleanly.
+hide_chrome: true
+hide_table_of_contents: true
+---
+
+import { ASSETS } from '@site/src/data/portfolioData';
+import { SeoHelmet } from '@site/src/components/SeoHelmet';
+import { SmartImage } from '@site/src/components/SmartImage';
+import { SlideDeck } from '@site/src/components/deck/SlideDeck';
+import {
+  Slide,
+  SectionBreakSlide,
+  StepSequencer,
+  SequencedCard,
+  StepBadge,
+} from '@site/src/components/deck/SlidePrimitives';
+
+<SeoHelmet
+  title="Systems We Built, Systems We Retired — Slides"
+  description="Interactive 7-slide Strange Loop 2023 deck by Elena Chen on building and gracefully retiring distributed systems."
+  type="article"
+  image={ASSETS.portrait}
+  imageAlt="Elena Chen — Strange Loop 2023"
+/>
+
+<SlideDeck
+  title="Systems We Built, Systems We Retired"
+  venue="Strange Loop · St. Louis"
+  year="2023"
+>
+  <Slide
+    label="Title"
+    kicker="Strange Loop · St. Louis, MO · 2023"
+    notes="Conference talks love greenfield launch stories. This is a talk about the other half of a principal engineer's career: turning systems off safely once the business outgrows them."
+  >
+    <div className="flex-1 grid grid-cols-12 gap-[64px] items-center">
+      <div className="col-span-8 flex flex-col gap-[34px]">
+        <h1 className="deck-d2">
+          {'Systems We Built, Systems We '}
+          <span className="deck-c-yellow">{'Retired'}</span>
+        </h1>
+        <p className="deck-lead max-w-[960px]">
+          {'An honest post-mortem of three distributed architectures over a decade—when TLA+ saved us, when over-sharding hurt, and how to turn legacy off.'}
+        </p>
+        <div className="flex items-stretch gap-[24px] pt-[18px]">
+          <span className="deck-g4-bar" aria-hidden="true" />
+          <div className="flex flex-col gap-[6px]">
+            <span className="text-[38px] font-semibold text-[#F1F3F4] leading-tight">{'Elena Chen'}</span>
+            <span className="text-[24px] text-[#BDC1C6]">{'Principal Distributed Systems Engineer · San Francisco'}</span>
+            <span className="text-[21px] text-[#80868B] font-mono">{'Use ← / → keys · Press G for grid · N for speaker notes'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="col-span-4 flex flex-col items-center justify-center">
+        <div className="w-[410px] h-[470px] rounded-[56px] overflow-hidden border-2 border-white/15 bg-[#17191D]">
+          <SmartImage
+            src={ASSETS.portrait}
+            alt="Elena Chen portrait"
+            fallbackTitle="Elena Chen"
+            fallbackSubtitle="Strange Loop Speaker"
+            className="w-full h-full object-cover object-top"
+          />
+        </div>
+      </div>
+    </div>
+  </Slide>
+
+  <Slide
+    label="The Premise"
+    kicker="A decade of infrastructure"
+    notes="Promoting an engineer for launching v2 while leaving v1 running forever creates architectural sediment. Celebrating clean decommissioning changes the incentive structure."
+    centered
+  >
+    <div className="flex flex-col gap-[44px]">
+      <h2 className="deck-d2 max-w-[1440px]">
+        {'Every architecture is a '}
+        <span className="deck-ring">{'lease'}</span>
+        {', not a monument.'}
+      </h2>
+
+      <div className="grid grid-cols-3 gap-[26px]">
+        <div className="deck-card deck-card-tight flex flex-col gap-[10px]">
+          <span className="font-mono text-[22px] text-[#F28B82] tabular-nums">{'2015 – 2018'}</span>
+          <h3 className="deck-h3">{'Chronos Queue'}</h3>
+          <p className="deck-small">{'Consensus-backed job router replaced by a boring partitioned Postgres table.'}</p>
+        </div>
+        <div className="deck-card deck-card-tight flex flex-col gap-[10px]">
+          <span className="font-mono text-[22px] text-[#FDD663] tabular-nums">{'2018 – 2021'}</span>
+          <h3 className="deck-h3">{'Ledger v1'}</h3>
+          <p className="deck-small">{'Static hash-sharded store split live into range-partitioned immutable logs.'}</p>
+        </div>
+        <div className="deck-card deck-card-tight flex flex-col gap-[10px]">
+          <span className="font-mono text-[22px] text-[#81C995] tabular-nums">{'2013 – 2023'}</span>
+          <h3 className="deck-h3">{'Monolith Lockd'}</h3>
+          <p className="deck-small">{'10-year-old global lock service decommissioned after 11 months of verified cutover.'}</p>
+        </div>
+      </div>
+    </div>
+  </Slide>
+
+  <SectionBreakSlide
+    label="Chapter 01 · Premature Consensus"
+    chapterNumber="01"
+    title="The siren song of distributed coordination"
+    subtitle="When coordination overhead consumes more engineering hours than the product workload itself, simplify first."
+    variant="red"
+    notes="We built a custom 7-node Paxos scheduler for a workload that peaked at 1,800 jobs per second. A single well-tuned primary with streaming standby handled 10x that volume with a quarter of the on-call pages."
+  />
+
+  <Slide
+    label="Three Honest Post-Mortems"
+    kicker="Chapter 01 · What actually broke"
+    notes="Look closely at the third card: writing a 120-line TLA+ spec took one Tuesday afternoon and saved us from deploying a livelock during concurrent shard splits."
+  >
+    <div className="flex flex-col gap-[36px] flex-1 justify-center">
+      <h2 className="deck-h1">
+        {'Three lessons written in '}
+        <span className="deck-c-red">{'pager fatigue'}</span>
+      </h2>
+
+      <div className="grid grid-cols-3 gap-[28px] items-stretch">
+        <div className="deck-card deck-tonal-red flex flex-col justify-between gap-[24px]">
+          <span className="font-mono text-[21px] text-[#F28B82]">{'OVER-SHARDING'}</span>
+          <div className="flex flex-col gap-[12px]">
+            <h3 className="deck-h3 text-white">{'4,096 shards for 2 TB'}</h3>
+            <p className="deck-body text-[24px]">{'Tiny shards amplified metadata gossip and turned simple rollouts into 90-minute leader storms.'}</p>
+          </div>
+          <span className="font-mono text-[19px] text-[#BDC1C6]">{'Rule: split at >50 GB or hot CPU'}</span>
+        </div>
+
+        <div className="deck-card deck-tonal-yellow flex flex-col justify-between gap-[24px]">
+          <span className="font-mono text-[21px] text-[#FDD663]">{'HALF-MIGRATIONS'}</span>
+          <div className="flex flex-col gap-[12px]">
+            <h3 className="deck-h3 text-white">{'Two sources of truth'}</h3>
+            <p className="deck-body text-[24px]">{'Leaving the last 3% of long-tail callers on v1 doubled our maintenance burden for two full years.'}</p>
+          </div>
+          <span className="font-mono text-[19px] text-[#BDC1C6]">{'Rule: fund the last 3% upfront'}</span>
+        </div>
+
+        <div className="deck-card deck-tonal-green flex flex-col justify-between gap-[24px]">
+          <span className="font-mono text-[21px] text-[#81C995]">{'FORMAL SPECS'}</span>
+          <div className="flex flex-col gap-[12px]">
+            <h3 className="deck-h3 text-white">{'120 lines of TLA+'}</h3>
+            <p className="deck-body text-[24px]">{'Model-checking our shard-split handoff caught an ABA version reuse race before writing Go code.'}</p>
+          </div>
+          <span className="font-mono text-[19px] text-[#BDC1C6]">{'Rule: spec transitions, not CRUD'}</span>
+        </div>
+      </div>
+    </div>
+  </Slide>
+
+  <Slide
+    label="Dual-Write Cutover Harness"
+    kicker="Chapter 02 · Interactive step sequence"
+    notes="Every single major retirement we pulled off without downtime followed this exact four-stage reversible state machine. Notice that until Stage 4, flipping a single config bit drops back safely to the legacy store."
+  >
+    <div className="flex flex-col gap-[28px] flex-1 min-h-0">
+      <h2 className="deck-h1">
+        {'Reversible '}
+        <span className="deck-c-blue">{'dual-write'}</span>
+        {' cutover harness'}
+      </h2>
+
+      <StepSequencer
+        steps={['Shadow Reads', 'Verified Dual-Write', 'Flip Authority', 'Scream Test & Delete']}
+        intervalMs={2300}
+        tone="green"
+      >
+        <div className="grid grid-cols-4 gap-[26px] items-stretch">
+          <SequencedCard step={0} tone="blue" tonal className="flex flex-col justify-between gap-[20px] min-h-[410px]">
+            <StepBadge num="01" tone="blue" />
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Shadow reads'}</h3>
+              <p className="deck-body text-[24px]">{'Mirror read traffic asynchronously and compare responses field-by-field in the background.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#8AB4F8] tabular-nums">{'target: 0.000% diff'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={1} tone="yellow" tonal className="flex flex-col justify-between gap-[20px] min-h-[410px]">
+            <StepBadge num="02" tone="yellow" />
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Dual-write + backfill'}</h3>
+              <p className="deck-body text-[24px]">{'Run idempotent backfill workers while continuously running Merkle-tree parity sweeps.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#FDD663] tabular-nums">{'hourly checksum audit'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={2} tone="green" tonal className="flex flex-col justify-between gap-[20px] min-h-[410px]">
+            <StepBadge num="03" tone="green" />
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Flip read authority'}</h3>
+              <p className="deck-body text-[24px]">{'Promote v2 to primary reader by tenant cohort while reverse-syncing to v1 for instant rollback.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#81C995] tabular-nums">{'1% → 10% → 100%'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={3} tone="red" tonal className="flex flex-col justify-between gap-[20px] min-h-[410px]">
+            <StepBadge num="04" tone="red" />
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Freeze & delete'}</h3>
+              <p className="deck-body text-[24px]">{'Set legacy read-only for 14 days, snapshot cold archive, delete Terraform state and runbooks.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#F28B82] tabular-nums">{'celebrate the PR'}</span>
+          </SequencedCard>
+        </div>
+      </StepSequencer>
+    </div>
+  </Slide>
+
+  <SectionBreakSlide
+    label="Chapter 02 · Closing the Loop"
+    chapterNumber="02"
+    title="Deleting code is senior engineering"
+    subtitle="The calmest on-call rotations belong to teams who measure success by what they no longer have to page for."
+    variant="blue"
+    notes="Remember Strange Loop's spirit: build thoughtfully, question complexity, and leave every codebase slightly clearer than you found it."
+  />
+
+  <Slide
+    label="Retirement Checklist & Closing"
+    kicker="Printable team checklist"
+    notes="Feel free to press the Print icon in the bottom bar to save this deck as a 16:9 PDF and adapt this checklist for your next deprecation."
+  >
+    <div className="flex flex-col justify-between flex-1 gap-[30px]">
+      <h2 className="deck-h1">
+        {'Before you mark a system '}
+        <span className="deck-c-yellow">{'retired'}</span>
+      </h2>
+
+      <div className="grid grid-cols-2 gap-[24px]">
+        <div className="deck-card deck-card-tight flex items-center gap-[22px]">
+          <StepBadge num="✓" tone="green" />
+          <span className="deck-body text-white">{'Zero non-synthetic requests for 14 consecutive days'}</span>
+        </div>
+        <div className="deck-card deck-card-tight flex items-center gap-[22px]">
+          <StepBadge num="✓" tone="green" />
+          <span className="deck-body text-white">{'Cold immutable backup verified via restore drill'}</span>
+        </div>
+        <div className="deck-card deck-card-tight flex items-center gap-[22px]">
+          <StepBadge num="✓" tone="blue" />
+          <span className="deck-body text-white">{'Orphaned cron jobs, IAM roles, and DNS records pruned'}</span>
+        </div>
+        <div className="deck-card deck-card-tight flex items-center gap-[22px]">
+          <StepBadge num="✓" tone="blue" />
+          <span className="deck-body text-white">{'Alert rules and dashboards archived so no ghost pages fire'}</span>
+        </div>
+        <div className="deck-card deck-card-tight flex items-center gap-[22px]">
+          <StepBadge num="✓" tone="yellow" />
+          <span className="deck-body text-white">{'One-page architectural tombstone written for future hires'}</span>
+        </div>
+        <div className="deck-card deck-card-tight flex items-center gap-[22px]">
+          <StepBadge num="✓" tone="yellow" />
+          <span className="deck-body text-white">{'Team launch credit shared with everyone who deleted v1'}</span>
+        </div>
+      </div>
+
+      <div className="deck-card deck-card-tight flex items-center justify-between gap-[32px]">
+        <div className="flex flex-col gap-[6px]">
+          <span className="text-[32px] font-semibold text-white">{'Thanks, Strange Loop!'}</span>
+          <span className="font-mono text-[22px] text-[#9AA0A6]">{'elena@echen.dev · echen.dev · St. Louis, MO'}</span>
+        </div>
+        <span className="font-mono text-[22px] text-[#FDD663]">{'−142,000 LOC retired'}</span>
+      </div>
+    </div>
+  </Slide>
+</SlideDeck>

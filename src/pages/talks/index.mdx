@@ -1,0 +1,75 @@
+---
+title: Interactive Talk Decks — Elena Chen
+description: Browse interactive 16:9 Material 3 Expressive slide decks from keynote and invited conference talks by Elena Chen.
+hide_table_of_contents: true
+---
+
+import Link from '@docusaurus/Link';
+import { TALKS } from '@site/src/data/portfolioData';
+import { SeoHelmet } from '@site/src/components/SeoHelmet';
+
+export const accentClasses = [
+  'bg-[#1A73E8] text-white',
+  'bg-[#188038] text-white',
+  'bg-[#F9AB00] text-[#12151B]',
+];
+
+<SeoHelmet
+  title="Interactive Talk Decks — Elena Chen"
+  description="Browse interactive 16:9 Material 3 Expressive slide decks from keynote and invited conference talks by Elena Chen."
+  type="website"
+/>
+
+<div className="max-w-[1120px] mx-auto px-page-margin py-14 md:py-section flex flex-col gap-10 w-full">
+  <header className="flex flex-col gap-3 max-w-2xl">
+    <Link
+      to="/#talks"
+      className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-primary dark:text-dark-primary hover:underline no-underline w-fit"
+    >
+      <span className="material-symbols-outlined text-[15px]" aria-hidden="true">{'arrow_back'}</span>
+      <span>{'Back to portfolio'}</span>
+    </Link>
+    <h1 className="font-display font-expressive text-display-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance m-0">
+      {'Interactive Talk Decks'}
+    </h1>
+    <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty m-0">
+      {'Each talk opens as a scaled 1920 × 1080 web presentation authored in MDX with URL hash routing (#1..#N), keyboard shortcuts, step-sequenced diagrams, speaker notes, and print-to-PDF support.'}
+    </p>
+  </header>
+
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+    {TALKS.map((talk, index) => (
+      <Link
+        key={talk.id}
+        to={`${talk.deckRoute}#1`}
+        className="group h-full flex flex-col rounded-2xl glass-bento glass-bento-interactive overflow-hidden no-underline hover:no-underline"
+      >
+        <div className={`aspect-video p-6 flex flex-col justify-between ${accentClasses[index % accentClasses.length]}`}>
+          <div className="flex items-center justify-between font-mono text-[12px] opacity-90 tabular-nums">
+            <span>{talk.year}</span>
+            <span>{`${talk.slideCount} slides`}</span>
+          </div>
+          <span className="font-display font-expressive text-[20px] leading-tight font-bold text-balance">
+            {talk.title}
+          </span>
+        </div>
+
+        <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary">
+              {talk.venue}
+            </span>
+            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty m-0">
+              {talk.abstract}
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface group-hover:text-light-primary dark:group-hover:text-dark-primary transition-colors">
+            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">{'slideshow'}</span>
+            <span>{'Launch deck'}</span>
+            <span className="material-symbols-outlined text-[15px] transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">{'arrow_forward'}</span>
+          </span>
+        </div>
+      </Link>
+    ))}
+  </div>
+</div>

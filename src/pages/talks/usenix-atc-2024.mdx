@@ -1,0 +1,271 @@
+---
+title: Lessons from Operating 14-Region Raft in Production — USENIX ATC 2024
+description: Interactive 7-slide invited talk deck by Elena Chen covering adaptive quorum placement, batched ReadIndex barriers, and migrating 40TB of live metadata.
+hide_chrome: true
+hide_table_of_contents: true
+---
+
+import { ASSETS } from '@site/src/data/portfolioData';
+import { SeoHelmet } from '@site/src/components/SeoHelmet';
+import { SmartImage } from '@site/src/components/SmartImage';
+import { SlideDeck } from '@site/src/components/deck/SlideDeck';
+import {
+  Slide,
+  SectionBreakSlide,
+  StepSequencer,
+  SequencedCard,
+  StepBadge,
+} from '@site/src/components/deck/SlidePrimitives';
+
+<SeoHelmet
+  title="Lessons from Operating 14-Region Raft in Production — Slides"
+  description="Interactive 7-slide USENIX ATC 2024 invited talk deck by Elena Chen on global Raft metadata architecture."
+  type="article"
+  image={ASSETS.portrait}
+  imageAlt="Elena Chen — USENIX ATC 2024 Invited Talk"
+/>
+
+<SlideDeck
+  title="14-Region Raft in Production"
+  venue="USENIX ATC · Invited Talk"
+  year="2024"
+>
+  <Slide
+    label="Title"
+    kicker="USENIX ATC · Invited Talk & Paper · 2024"
+    notes="Good afternoon. Today we are walking through the three-year migration of Aether Cloud's global metadata lock manager into a 14-region Raft control plane serving 1.4 million operations per second."
+  >
+    <div className="flex-1 grid grid-cols-12 gap-[64px] items-center">
+      <div className="col-span-8 flex flex-col gap-[34px]">
+        <h1 className="deck-d2">
+          {'Operating '}
+          <span className="deck-c-green">{'14-Region'}</span>
+          {' Raft in Production'}
+        </h1>
+        <p className="deck-lead max-w-[960px]">
+          {'Adaptive voter placement, batched ReadIndex barriers, and migrating 40 TB of live tenant metadata without a single maintenance window.'}
+        </p>
+        <div className="flex items-stretch gap-[24px] pt-[18px]">
+          <span className="deck-g4-bar" aria-hidden="true" />
+          <div className="flex flex-col gap-[6px]">
+            <span className="text-[38px] font-semibold text-[#F1F3F4] leading-tight">{'Elena Chen'}</span>
+            <span className="text-[24px] text-[#BDC1C6]">{'Principal Distributed Systems Engineer · Santa Clara, CA'}</span>
+            <span className="text-[21px] text-[#80868B] font-mono">{'Use ← / → keys · Press G for grid · N for speaker notes'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="col-span-4 flex flex-col items-center justify-center">
+        <div className="w-[410px] h-[470px] rounded-[56px] overflow-hidden border-2 border-white/15 bg-[#17191D]">
+          <SmartImage
+            src={ASSETS.diagramDark}
+            alt="Geo-distributed consensus mesh diagram"
+            fallbackTitle="14-Region Raft"
+            fallbackSubtitle="Global topology"
+            className="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </Slide>
+
+  <Slide
+    label="Scale at a Glance"
+    kicker="Production baseline"
+    notes="Every tenant API request checks placement and quota metadata on our control plane. Before this migration, a regional fiber cut triggered manual primary failover taking up to 6 minutes."
+    centered
+  >
+    <div className="flex flex-col gap-[40px]">
+      <h2 className="deck-h1">
+        {'Global consistency at '}
+        <span className="deck-c-blue">{'planet scale'}</span>
+      </h2>
+
+      <div className="grid grid-cols-4 gap-[26px]">
+        <div className="deck-card deck-tonal-blue flex flex-col gap-[14px]">
+          <span className="font-mono text-[64px] font-bold text-[#8AB4F8] tabular-nums leading-none">{'1.4M'}</span>
+          <span className="text-[26px] font-semibold text-white">{'Ops / sec'}</span>
+          <span className="deck-small">{'Sustained peak across 2,048 Raft shard groups'}</span>
+        </div>
+        <div className="deck-card deck-tonal-green flex flex-col gap-[14px]">
+          <span className="font-mono text-[64px] font-bold text-[#81C995] tabular-nums leading-none">{'99.999%'}</span>
+          <span className="text-[26px] font-semibold text-white">{'Observed SLA'}</span>
+          <span className="deck-small">{'Survived 3 major inter-continental fiber cuts'}</span>
+        </div>
+        <div className="deck-card deck-tonal-yellow flex flex-col gap-[14px]">
+          <span className="font-mono text-[64px] font-bold text-[#FDD663] tabular-nums leading-none">{'11.8ms'}</span>
+          <span className="text-[26px] font-semibold text-white">{'p99 read'}</span>
+          <span className="deck-small">{'Down from 184ms under naive global quorums'}</span>
+        </div>
+        <div className="deck-card flex flex-col gap-[14px]">
+          <span className="font-mono text-[64px] font-bold text-white tabular-nums leading-none">{'40 TB'}</span>
+          <span className="text-[26px] font-semibold text-white">{'Live metadata'}</span>
+          <span className="deck-small">{'Rebalanced continuously with zero downtime'}</span>
+        </div>
+      </div>
+    </div>
+  </Slide>
+
+  <SectionBreakSlide
+    label="Chapter 01 · Physics of Quorums"
+    chapterNumber="01"
+    title="You cannot optimize away the speed of light"
+    subtitle="Placing naive 5-node voters across US, Europe, and APAC guarantees a 160ms+ floor on every write commit."
+    variant="yellow"
+    notes="Even with zero CPU queueing and zero disk latency, a round trip from Frankfurt to Tokyo through submarine fiber takes roughly 160 milliseconds. The only way to improve tail latency is locality-aware voter placement."
+  />
+
+  <Slide
+    label="Quorum Placement Comparison"
+    kicker="Chapter 01 · Adaptive placement heuristics"
+    notes="Instead of putting every shard's voters worldwide, our placement controller continuously tracks each tenant's write origin histogram and pins 3 voters within the tenant's home continent plus 2 non-voting learners in remote regions."
+  >
+    <div className="flex flex-col gap-[36px] flex-1 justify-center">
+      <h2 className="deck-h1">
+        {'Move '}
+        <span className="deck-c-yellow">{'voters'}</span>
+        {' close to writers, replicate to '}
+        <span className="deck-c-blue">{'learners'}</span>
+      </h2>
+
+      <table className="deck-table">
+        <thead>
+          <tr>
+            <th>{'Topology'}</th>
+            <th>{'p99 Write Commit'}</th>
+            <th>{'WAN Egress / mo'}</th>
+            <th>{'Region Failover'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{'Legacy single primary'}</td>
+            <td>{'14 ms (local only)'}</td>
+            <td>{'1.0× baseline'}</td>
+            <td className="text-[#F28B82]">{'Manual · 4–6 min'}</td>
+          </tr>
+          <tr>
+            <td>{'Uniform global 5-voter'}</td>
+            <td className="text-[#F28B82]">{'188 ms'}</td>
+            <td className="text-[#F28B82]">{'4.6× baseline'}</td>
+            <td className="text-[#81C995]">{'Auto · 1.2 sec'}</td>
+          </tr>
+          <tr>
+            <td>{'Adaptive 3-voter + 2-learner'}</td>
+            <td className="text-[#81C995]">{'24 ms'}</td>
+            <td className="text-[#81C995]">{'1.5× baseline'}</td>
+            <td className="text-[#81C995]">{'Auto · 0.9 sec'}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </Slide>
+
+  <Slide
+    label="Batched ReadIndex Flow"
+    kicker="Chapter 01 · Interactive step sequence"
+    notes="Clock-skew leases burned us during an NTP slewing event in 2022. Switching to batched ReadIndex heartbeats eliminated our dependency on synchronized physical clocks while adding less than 1.4ms median overhead."
+  >
+    <div className="flex flex-col gap-[28px] flex-1 min-h-0">
+      <h2 className="deck-h1">
+        {'Replacing clock leases with '}
+        <span className="deck-c-blue">{'batched ReadIndex'}</span>
+      </h2>
+
+      <StepSequencer
+        steps={['Coalesce Reads', 'Record CommitIdx', 'Single Quorum Ping', 'Release Batch']}
+        intervalMs={2300}
+        tone="blue"
+      >
+        <div className="grid grid-cols-4 gap-[26px] items-stretch">
+          <SequencedCard step={0} tone="blue" tonal className="flex flex-col justify-between gap-[20px] min-h-[410px]">
+            <StepBadge num="01" tone="blue" />
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Coalesce window'}</h3>
+              <p className="deck-body text-[24px]">{'Group incoming linearizable reads arriving inside a 500µs micro-batch window.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#8AB4F8] tabular-nums">{'avg 64 reads / batch'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={1} tone="yellow" tonal className="flex flex-col justify-between gap-[20px] min-h-[410px]">
+            <StepBadge num="02" tone="yellow" />
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Snapshot index'}</h3>
+              <p className="deck-body text-[24px]">{'Leader captures its current committed log index R before checking leadership.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#FDD663] tabular-nums">{'read_index = commit_idx'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={2} tone="blue" tonal className="flex flex-col justify-between gap-[20px] min-h-[410px]">
+            <StepBadge num="03" tone="blue" />
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Amortized heartbeat'}</h3>
+              <p className="deck-body text-[24px]">{'Send one lightweight quorum heartbeat proving no higher-term leader exists.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#8AB4F8] tabular-nums">{'0 clock assumptions'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={3} tone="green" tonal className="flex flex-col justify-between gap-[20px] min-h-[410px]">
+            <StepBadge num="04" tone="green" />
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Serve locally'}</h3>
+              <p className="deck-body text-[24px]">{'Once state machine applies index ≥ R, resolve all 64 queued reads from memory.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#81C995] tabular-nums">{'p50 +1.4ms overhead'}</span>
+          </SequencedCard>
+        </div>
+      </StepSequencer>
+    </div>
+  </Slide>
+
+  <SectionBreakSlide
+    label="Chapter 02 · Live Migration"
+    chapterNumber="02"
+    title="40 TB moved while traffic peaked"
+    subtitle="Joint-consensus shard transfers throttled by tail-latency budgets—never fixed megabyte limits."
+    variant="green"
+    notes="Fixed bandwidth caps either migrate way too slowly during quiet hours or overload NVMe compaction during traffic peaks. Driving snapshot transfer rate from real-time p99 write latency kept customer traffic completely flat."
+  />
+
+  <Slide
+    label="Takeaways & Paper"
+    kicker="Closing retrospective"
+    notes="The full USENIX ATC 2024 paper includes our adaptive voter optimization ILP, TLA+ specification for joint-consensus handoffs, and anonymized 90-day WAN telemetry traces."
+  >
+    <div className="flex flex-col justify-between flex-1 gap-[34px]">
+      <h2 className="deck-h1">
+        {'Three principles that '}
+        <span className="deck-c-green">{'held up'}</span>
+        {' in production'}
+      </h2>
+
+      <div className="grid grid-cols-3 gap-[26px]">
+        <div className="deck-card deck-tonal-blue flex flex-col gap-[16px]">
+          <StepBadge num="01" tone="blue" />
+          <h3 className="deck-h3 text-white">{'Bound WAN egress early'}</h3>
+          <p className="deck-body text-[24px]">{'Cross-continent replication bills surprise faster than CPU limits. Compress WAL batches with zstd.'}</p>
+        </div>
+
+        <div className="deck-card deck-tonal-yellow flex flex-col gap-[16px]">
+          <StepBadge num="02" tone="yellow" />
+          <h3 className="deck-h3 text-white">{'Never trust wall clocks'}</h3>
+          <p className="deck-body text-[24px]">{'Batched ReadIndex buys strict linearizability without babysitting PTP hardware across cloud vendors.'}</p>
+        </div>
+
+        <div className="deck-card deck-tonal-green flex flex-col gap-[16px]">
+          <StepBadge num="03" tone="green" />
+          <h3 className="deck-h3 text-white">{'Rate-limit by p99'}</h3>
+          <p className="deck-body text-[24px]">{'Throttle live snapshots whenever leader commit latency exceeds 1.5× rolling baseline.'}</p>
+        </div>
+      </div>
+
+      <div className="deck-card deck-card-tight flex items-center justify-between gap-[32px]">
+        <div className="flex flex-col gap-[6px]">
+          <span className="text-[32px] font-semibold text-white">{'USENIX ATC 2024 · Full Paper & TLA+ Specs'}</span>
+          <span className="font-mono text-[22px] text-[#9AA0A6]">{'elena@echen.dev · echen.dev/work/consensus-mesh'}</span>
+        </div>
+        <span className="font-mono text-[22px] text-[#8AB4F8]">{'62% lower WAN egress'}</span>
+      </div>
+    </div>
+  </Slide>
+</SlideDeck>

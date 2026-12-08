@@ -1,0 +1,403 @@
+---
+title: Deterministic Simulation Testing for Storage Engines — QCon London 2025
+description: Interactive 9-slide keynote deck by Elena Chen on replacing flaky multi-node suites with a single-threaded deterministic simulator in Rust.
+hide_chrome: true
+hide_table_of_contents: true
+---
+
+import { ASSETS } from '@site/src/data/portfolioData';
+import { SeoHelmet } from '@site/src/components/SeoHelmet';
+import { SmartImage } from '@site/src/components/SmartImage';
+import { SlideDeck } from '@site/src/components/deck/SlideDeck';
+import {
+  Slide,
+  SectionBreakSlide,
+  StepSequencer,
+  SequencedCard,
+  DeckCodeBlock,
+  StepBadge,
+} from '@site/src/components/deck/SlidePrimitives';
+
+export const simCodeLines = [
+  { code: 'pub fn run_cluster_seed(seed: u64, steps: usize) -> Result<()> {', highlightStep: 0, tone: 'blue' },
+  { code: '    let mut rng = ChaCha8Rng::seed_from_u64(seed);', highlightStep: 0, tone: 'blue' },
+  { code: '    let mut clock = VirtualClock::start_at(EPOCH);', highlightStep: 0, tone: 'blue' },
+  { code: '    let mut net = SimNet::with_faults(&mut rng, DropRate(0.08));', highlightStep: 1, tone: 'yellow' },
+  { code: '    let mut disk = SimIoUring::with_fsync_stalls(&mut rng);', highlightStep: 1, tone: 'yellow' },
+  { code: '    let mut cluster = RaftCluster::boot(5, &net, &disk, &clock);', highlightStep: 1, tone: 'yellow' },
+  { code: '' },
+  { code: '    for tick in 0..steps {' },
+  { code: '        cluster.step(&mut clock, &mut net, &mut disk);', highlightStep: 2, tone: 'green' },
+  { code: '        invariants::assert_single_leader_per_term(&cluster)?;', highlightStep: 2, tone: 'green' },
+  { code: '        invariants::assert_linearizable_history(&cluster.log)?;', highlightStep: 2, tone: 'green' },
+  { code: '    }' },
+  { code: '    Ok(())' },
+  { code: '}' },
+];
+
+<SeoHelmet
+  title="Deterministic Simulation Testing for Storage Engines — Slides"
+  description="Interactive 9-slide QCon London 2025 keynote deck by Elena Chen on deterministic simulation testing for Rust storage engines."
+  type="article"
+  image={ASSETS.portrait}
+  imageAlt="Elena Chen — QCon London 2025 Keynote"
+/>
+
+<SlideDeck
+  title="Deterministic Simulation Testing"
+  venue="QCon London · Keynote"
+  year="2025"
+>
+  <Slide
+    label="Title"
+    kicker="QCon London · Keynote · 2025"
+    notes="Welcome everyone. Today I want to share how our storage team replaced flaky 14-node integration suites with a single-threaded deterministic simulator in Rust—and how a single 64-bit integer turned week-long split-brain mysteries into 200ms local unit tests."
+  >
+    <div className="flex-1 grid grid-cols-12 gap-[64px] items-center">
+      <div className="col-span-8 flex flex-col gap-[34px]">
+        <h1 className="deck-d2">
+          {'Deterministic '}
+          <span className="deck-c-blue">{'Simulation'}</span>
+          {' Testing for Storage Engines'}
+        </h1>
+        <p className="deck-lead max-w-[960px]">
+          {'Compressing 100,000 cluster-years of network partitions, fsync stalls, and clock skew into repeatable nightly CI runs.'}
+        </p>
+        <div className="flex items-stretch gap-[24px] pt-[18px]">
+          <span className="deck-g4-bar" aria-hidden="true" />
+          <div className="flex flex-col gap-[6px]">
+            <span className="text-[38px] font-semibold text-[#F1F3F4] leading-tight">{'Elena Chen'}</span>
+            <span className="text-[24px] text-[#BDC1C6]">{'Principal Distributed Systems Engineer · Aether Cloud'}</span>
+            <span className="text-[21px] text-[#80868B] font-mono">{'Use ← / → keys · Press G for grid · N for speaker notes'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="col-span-4 flex flex-col items-center justify-center">
+        <div className="w-[410px] h-[470px] rounded-[56px] overflow-hidden border-2 border-white/15 bg-[#17191D] shadow-2xl">
+          <SmartImage
+            src={ASSETS.portrait}
+            alt="Elena Chen portrait"
+            fallbackTitle="Elena Chen"
+            fallbackSubtitle="Keynote Speaker"
+            className="w-full h-full object-cover object-top"
+          />
+        </div>
+      </div>
+    </div>
+  </Slide>
+
+  <Slide
+    label="The Core Idea"
+    kicker="The throughput gap"
+    notes="Real cloud clusters burn wall-clock seconds waiting on election timeouts. In a virtual clock simulator, a 10-second leader election timeout executes in zero real microseconds because the scheduler simply jumps directly to the next queued event."
+    centered
+  >
+    <div className="flex flex-col gap-[36px]">
+      <div className="flex items-baseline gap-[44px] flex-wrap">
+        <span className="deck-stat deck-c-blue">{'100k'}</span>
+        <div className="flex flex-col gap-[12px] max-w-[780px]">
+          <h2 className="deck-h1">
+            {'Cluster-years tested '}
+            <span className="deck-ring">{'every night'}</span>
+          </h2>
+          <p className="deck-lead">
+            {'Zero real sockets. Zero sleeping threads. Every failure reproduces forever from one '}
+            <span className="font-mono text-[#8AB4F8]">{'u64'}</span>
+            {' seed.'}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-[28px] pt-[24px]">
+        <div className="deck-card deck-card-tight deck-tonal-blue flex flex-col gap-[8px]">
+          <span className="font-mono text-[42px] font-bold text-[#8AB4F8] tabular-nums">{'1 thread'}</span>
+          <span className="deck-small text-[#BDC1C6]">{'Runs all 5–14 virtual Raft nodes in deterministic order'}</span>
+        </div>
+        <div className="deck-card deck-card-tight deck-tonal-yellow flex flex-col gap-[8px]">
+          <span className="font-mono text-[42px] font-bold text-[#FDD663] tabular-nums">{'18,400×'}</span>
+          <span className="deck-small text-[#BDC1C6]">{'Faster than wall-clock integration cluster runs'}</span>
+        </div>
+        <div className="deck-card deck-card-tight deck-tonal-green flex flex-col gap-[8px]">
+          <span className="font-mono text-[42px] font-bold text-[#81C995] tabular-nums">{'100%'}</span>
+          <span className="deck-small text-[#BDC1C6]">{'Exact bug replay on any developer laptop'}</span>
+        </div>
+      </div>
+    </div>
+  </Slide>
+
+  <Slide
+    label="Agenda"
+    kicker="What we will cover"
+    notes="Notice the color coding across this deck: Red highlights failure modes, Blue represents virtualized runtime architecture, Yellow represents fault injection and trade-offs, and Green represents verified invariants and production outcomes."
+  >
+    <div className="flex flex-col gap-[44px] flex-1 justify-center">
+      <h2 className="deck-h1">
+        {'Four parts, '}
+        <span className="deck-c-green">{'one seed'}</span>
+        {' at a time'}
+      </h2>
+
+      <div className="grid grid-cols-2 gap-[28px]">
+        <div className="deck-card flex items-start gap-[28px]">
+          <StepBadge num="01" tone="red" />
+          <div className="flex flex-col gap-[10px]">
+            <h3 className="deck-h3">{'Why cluster tests miss bugs'}</h3>
+            <p className="deck-body">{'Non-determinism hides the rare three-fault interleavings that wake you up at 3 AM.'}</p>
+          </div>
+        </div>
+
+        <div className="deck-card flex items-start gap-[28px]">
+          <StepBadge num="02" tone="blue" />
+          <div className="flex flex-col gap-[10px]">
+            <h3 className="deck-h3">{'sim-net & virtual io_uring'}</h3>
+            <p className="deck-body">{'Abstracting clocks, timers, packets, and partial disk flushes behind strict traits.'}</p>
+          </div>
+        </div>
+
+        <div className="deck-card flex items-start gap-[28px]">
+          <StepBadge num="03" tone="yellow" />
+          <div className="flex flex-col gap-[10px]">
+            <h3 className="deck-h3">{'Adversarial fault injection'}</h3>
+            <p className="deck-body">{'Asymmetric partitions, reordered fsync barriers, and sudden leap-clock jumps.'}</p>
+          </div>
+        </div>
+
+        <div className="deck-card flex items-start gap-[28px]">
+          <StepBadge num="04" tone="green" />
+          <div className="flex flex-col gap-[10px]">
+            <h3 className="deck-h3">{'3 Raft bugs caught before GA'}</h3>
+            <p className="deck-body">{'Real invariant violations discovered in CI—and how PR sweeps keep them dead.'}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Slide>
+
+  <SectionBreakSlide
+    label="Chapter 01 · The Problem"
+    chapterNumber="01"
+    title="Flaky tests are worse than no tests"
+    subtitle="When an integration test fails once in 400 runs and cannot be replayed, teams hit retry and ship the bug anyway."
+    variant="red"
+    notes="Pause here. Ask the audience how many times this month someone re-ran a red CI pipeline expecting it to turn green. That habit quietly trains engineers to ignore genuine safety violations."
+  />
+
+  <Slide
+    label="Jepsen vs. Deterministic Sim"
+    kicker="Chapter 01 · Why multi-node integration suites stall"
+    notes="We still run real hardware Jepsen verification before major releases! Deterministic simulation does not replace hardware tests—it catches 99% of protocol and state-machine bugs hours earlier at a fraction of the compute cost."
+  >
+    <div className="flex flex-col gap-[36px] flex-1 justify-center">
+      <h2 className="deck-h1">
+        {'Real clusters explore '}
+        <span className="deck-c-red">{'slowly'}</span>
+        {'; simulators explore '}
+        <span className="deck-c-green">{'exhaustively'}</span>
+      </h2>
+
+      <table className="deck-table">
+        <thead>
+          <tr>
+            <th>{'Dimension'}</th>
+            <th>{'Multi-Node CI / Jepsen'}</th>
+            <th>{'Deterministic Simulator'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{'Time model'}</td>
+            <td>{'Wall-clock sleeps (10s timeouts take 10s)'}</td>
+            <td className="text-[#81C995]">{'Discrete event queue (jumps straight to timer)'}</td>
+          </tr>
+          <tr>
+            <td>{'Reproducibility'}</td>
+            <td>{'Probabilistic — race window disappears on retry'}</td>
+            <td className="text-[#81C995]">{'Exact replay from one 64-bit PRNG seed'}</td>
+          </tr>
+          <tr>
+            <td>{'Disk crash faults'}</td>
+            <td>{'Requires VM snapshots or dm-flakey kernel hooks'}</td>
+            <td className="text-[#81C995]">{'Reorders un-fsynced sector writes in memory'}</td>
+          </tr>
+          <tr>
+            <td>{'PR feedback cost'}</td>
+            <td>{'45 min across 15 cloud VMs'}</td>
+            <td className="text-[#81C995]">{'90 seconds on a single GitHub Actions runner'}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </Slide>
+
+  <SectionBreakSlide
+    label="Chapter 02 · Runtime Architecture"
+    chapterNumber="02"
+    title="Ban ambient entropy"
+    subtitle="Production code and simulation code execute the exact same Raft binary—only the four boundary traits change."
+    variant="blue"
+    notes="This is the single non-negotiable engineering rule: no SystemTime::now(), no thread_rng(), no HashMap iteration order affecting protocol messages, and no hidden tokio::spawn() outside the injected runtime trait."
+  />
+
+  <Slide
+    label="Simulation Loop (Interactive)"
+    kicker="Chapter 02 · Interactive step sequence"
+    notes="Step through the four phases of every simulation tick. Click any card or use Play/Pause below to inspect how the seeded PRNG drives faults and how the invariant oracle inspects every single transition."
+  >
+    <div className="flex flex-col gap-[28px] flex-1 min-h-0">
+      <h2 className="deck-h1">
+        {'Inside one '}
+        <span className="deck-c-blue">{'deterministic'}</span>
+        {' simulation loop'}
+      </h2>
+
+      <StepSequencer
+        steps={['Seed & Clock', 'Fault Injection', 'Raft Step', 'Invariant Oracle']}
+        intervalMs={2300}
+        tone="blue"
+      >
+        <div className="grid grid-cols-4 gap-[26px] items-stretch">
+          <SequencedCard step={0} tone="blue" tonal className="flex flex-col justify-between gap-[20px] min-h-[420px]">
+            <div className="flex items-center justify-between">
+              <StepBadge num="01" tone="blue" />
+              <span className="font-mono text-[20px] text-[#8AB4F8]">{'ChaCha8Rng'}</span>
+            </div>
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Seed & Virtual Clock'}</h3>
+              <p className="deck-body text-[24px]">{'Pop the earliest queued event and advance virtual time monotonically—never call OS time.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#8AB4F8] tabular-nums">{'seed = 0x9F4A_21C8'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={1} tone="yellow" tonal className="flex flex-col justify-between gap-[20px] min-h-[420px]">
+            <div className="flex items-center justify-between">
+              <StepBadge num="02" tone="yellow" />
+              <span className="font-mono text-[20px] text-[#FDD663]">{'sim-net'}</span>
+            </div>
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Adversarial Faults'}</h3>
+              <p className="deck-body text-[24px]">{'Drop, duplicate, or delay packets; trigger asymmetric partitions and partial page writes.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#FDD663] tabular-nums">{'p(drop) = 8% · fsync stall'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={2} tone="blue" tonal className="flex flex-col justify-between gap-[20px] min-h-[420px]">
+            <div className="flex items-center justify-between">
+              <StepBadge num="03" tone="blue" />
+              <span className="font-mono text-[20px] text-[#8AB4F8]">{'raft-core'}</span>
+            </div>
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Advance One Node'}</h3>
+              <p className="deck-body text-[24px]">{'Execute the unmodified production state machine against virtualized io_uring rings.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#8AB4F8] tabular-nums">{'BTreeMap order only'}</span>
+          </SequencedCard>
+
+          <SequencedCard step={3} tone="green" tonal className="flex flex-col justify-between gap-[20px] min-h-[420px]">
+            <div className="flex items-center justify-between">
+              <StepBadge num="04" tone="green" />
+              <span className="font-mono text-[20px] text-[#81C995]">{'porcupine'}</span>
+            </div>
+            <div className="flex flex-col gap-[12px]">
+              <h3 className="deck-h3 text-white">{'Check Invariants'}</h3>
+              <p className="deck-body text-[24px]">{'Assert Election Safety, Log Matching, and linearizable read/write history after every step.'}</p>
+            </div>
+            <span className="font-mono text-[20px] text-[#81C995] tabular-nums">{'halt + print seed on fail'}</span>
+          </SequencedCard>
+        </div>
+      </StepSequencer>
+    </div>
+  </Slide>
+
+  <Slide
+    label="Code · Harness Walkthrough"
+    kicker="Chapter 02 · Production Rust harness"
+    notes="Here is the actual 14-line shape of our simulation entrypoint. When CI finds a bug overnight, the Slack alert prints a single cargo test command with that exact 64-bit seed so the engineer can attach lldb immediately."
+  >
+    <div className="flex flex-col gap-[26px] flex-1 min-h-0">
+      <h2 className="deck-h1">
+        {'Reproducing a 14-node crash in '}
+        <span className="deck-c-yellow">{'14 lines'}</span>
+      </h2>
+
+      <StepSequencer
+        steps={['Deterministic Inputs', 'Injected Fault Layers', 'Step & Assert']}
+        intervalMs={2600}
+        tone="yellow"
+      >
+        <div className="grid grid-cols-12 gap-[32px] items-center">
+          <div className="col-span-8">
+            <DeckCodeBlock filename="crates/sim/src/runner.rs" lines={simCodeLines} />
+          </div>
+          <div className="col-span-4 flex flex-col gap-[20px]">
+            <SequencedCard step={0} tone="blue" tight>
+              <span className="font-mono text-[19px] text-[#8AB4F8]">{'Lines 01–03'}</span>
+              <h3 className="deck-h3 text-[28px] mt-[6px]">{'Deterministic root'}</h3>
+              <p className="deck-small mt-[8px]">{'One u64 seed initializes all timers, packet delays, election jitter, and disk latencies.'}</p>
+            </SequencedCard>
+            <SequencedCard step={1} tone="yellow" tight>
+              <span className="font-mono text-[19px] text-[#FDD663]">{'Lines 04–06'}</span>
+              <h3 className="deck-h3 text-[28px] mt-[6px]">{'Virtual boundaries'}</h3>
+              <p className="deck-small mt-[8px]">{'SimNet and SimIoUring implement the same async traits used by Linux epoll & io_uring in prod.'}</p>
+            </SequencedCard>
+            <SequencedCard step={2} tone="green" tight>
+              <span className="font-mono text-[19px] text-[#81C995]">{'Lines 09–11'}</span>
+              <h3 className="deck-h3 text-[28px] mt-[6px]">{'Global god-view checks'}</h3>
+              <p className="deck-small mt-[8px]">{'Every tick verifies Raft safety across all nodes without distributed tracing lag.'}</p>
+            </SequencedCard>
+          </div>
+        </div>
+      </StepSequencer>
+    </div>
+  </Slide>
+
+  <Slide
+    label="Bugs Caught & Closing"
+    kicker="Chapter 04 · Outcomes before general availability"
+    notes="All three of these bugs survived months of code review and standard staging clusters. The simulator surfaced them within 48 hours of enabling un-fsynced crash replay. Thank you—happy to take questions!"
+  >
+    <div className="flex flex-col justify-between flex-1 gap-[34px]">
+      <h2 className="deck-h1">
+        {'Three subtle bugs '}
+        <span className="deck-c-green">{'caught before GA'}</span>
+      </h2>
+
+      <div className="grid grid-cols-3 gap-[26px]">
+        <div className="deck-card deck-tonal-red flex flex-col justify-between gap-[20px]">
+          <span className="font-mono text-[22px] text-[#F28B82] tabular-nums">{'Seed #4,109,882'}</span>
+          <div className="flex flex-col gap-[12px]">
+            <h3 className="deck-h3 text-white">{'Stale Pre-Vote Lease'}</h3>
+            <p className="deck-body text-[24px]">{'Follower promoted during asymmetric partition served 12ms of stale linearizable reads.'}</p>
+          </div>
+          <span className="font-mono text-[19px] text-[#BDC1C6]">{'Fixed via ReadIndex barrier'}</span>
+        </div>
+
+        <div className="deck-card deck-tonal-yellow flex flex-col justify-between gap-[20px]">
+          <span className="font-mono text-[22px] text-[#FDD663] tabular-nums">{'Seed #19,442,017'}</span>
+          <div className="flex flex-col gap-[12px]">
+            <h3 className="deck-h3 text-white">{'Torn WAL Directory'}</h3>
+            <p className="deck-body text-[24px]">{'Crash between segment rename and parent dir fsync dropped the newest committed term.'}</p>
+          </div>
+          <span className="font-mono text-[19px] text-[#BDC1C6]">{'Added parent-dir sync + CRC'}</span>
+        </div>
+
+        <div className="deck-card deck-tonal-blue flex flex-col justify-between gap-[20px]">
+          <span className="font-mono text-[22px] text-[#8AB4F8] tabular-nums">{'Seed #88,912,604'}</span>
+          <div className="flex flex-col gap-[12px]">
+            <h3 className="deck-h3 text-white">{'Snapshot Truncation Race'}</h3>
+            <p className="deck-body text-[24px]">{'Compaction pruned index N while follower retry pipeline still requested entry N-1.'}</p>
+          </div>
+          <span className="font-mono text-[19px] text-[#BDC1C6]">{'Pinned watermark refcount'}</span>
+        </div>
+      </div>
+
+      <div className="deck-card deck-card-tight flex items-center justify-between gap-[32px]">
+        <div className="flex flex-col gap-[6px]">
+          <span className="text-[32px] font-semibold text-white">{'Thank you — Questions?'}</span>
+          <span className="font-mono text-[22px] text-[#9AA0A6]">{'elena@echen.dev · echen.dev · github.com/echen-dev/raft-sim-rs'}</span>
+        </div>
+        <span className="font-mono text-[22px] text-[#81C995] tabular-nums">{'0 Sev-1 data loss events in 18 months'}</span>
+      </div>
+    </div>
+  </Slide>
+</SlideDeck>
