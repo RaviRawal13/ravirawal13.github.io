@@ -1,1 +1,74 @@
+---
+title: Elena Chen — Principal Distributed Systems Engineer
+description: Explore distributed systems case studies, multi-region storage architecture, career timeline, and engineering essays by Principal Engineer Elena Chen.
+hide_table_of_contents: true
+---
 
+import { ASSETS } from '@site/src/data/portfolioData';
+import { SeoHelmet } from '@site/src/components/SeoHelmet';
+import HeroSection from './_sections/hero.mdx';
+import HighlightedWorkSection from './_sections/highlighted-work.mdx';
+import ExperienceSection from './_sections/experience.mdx';
+import SkillsSection from './_sections/skills.mdx';
+import WritingSection from './_sections/writing.mdx';
+import TalksSection from './_sections/talks.mdx';
+import OpenSourceSection from './_sections/open-source.mdx';
+
+<SeoHelmet
+  title="Elena Chen — Principal Distributed Systems Engineer"
+  description="Explore distributed systems case studies, multi-region storage architecture, career timeline, and engineering essays by Principal Engineer Elena Chen."
+  type="profile"
+  image={ASSETS.portrait}
+  imageAlt="Portrait of Elena Chen, Principal Distributed Systems Engineer"
+  structuredData={{
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: 'Elena Chen',
+        description:
+          'Explore distributed systems case studies, multi-region storage architecture, career timeline, and engineering essays by Principal Engineer Elena Chen.',
+        url: 'https://echen.dev',
+      },
+      {
+        '@type': 'Person',
+        name: 'Elena Chen',
+        jobTitle: 'Principal Distributed Systems Engineer',
+        worksFor: {
+          '@type': 'Organization',
+          name: 'Aether Cloud',
+        },
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'San Francisco',
+          addressRegion: 'CA',
+        },
+        knowsAbout: [
+          'Distributed Systems',
+          'Raft Consensus',
+          'Storage Engines',
+          'io_uring',
+          'Rust',
+          'Go',
+          'TLA+',
+        ],
+        sameAs: [
+          'https://github.com',
+          'https://linkedin.com',
+          'https://x.com',
+          'https://scholar.google.com',
+        ],
+      },
+    ],
+  }}
+/>
+
+<div className="max-w-[1120px] mx-auto px-page-margin py-14 md:py-section flex flex-col gap-16 md:gap-section w-full">
+  <HeroSection />
+  <HighlightedWorkSection />
+  <ExperienceSection />
+  <SkillsSection />
+  <WritingSection />
+  <TalksSection />
+  <OpenSourceSection />
+</div>
