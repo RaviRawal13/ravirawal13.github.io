@@ -21,7 +21,7 @@ export function SeoHelmet({
   description,
   type = 'website',
   image = '/img/ravi_rawal.png',
-  imageAlt = 'Elena Chen — Principal Distributed Systems Engineer',
+  imageAlt = 'Ravi Rawal — Principal Engineer',
   publishedTime,
   tags,
   structuredData,
@@ -43,7 +43,7 @@ export function SeoHelmet({
     ? resolvedImagePath
     : `${normalizedOrigin}${resolvedImagePath}`;
 
-  const siteName = 'Elena Chen';
+  const siteName = 'Ravi Rawal';
 
   return (
     <Head>
@@ -70,7 +70,7 @@ export function SeoHelmet({
         <meta property="article:published_time" content={publishedTime} />
       )}
       {type === 'article' && (
-        <meta property="article:author" content="Elena Chen" />
+        <meta property="article:author" content="Ravi Rawal" />
       )}
       {type === 'article' &&
         tags?.map((tag) => (
