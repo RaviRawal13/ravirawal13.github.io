@@ -3,9 +3,9 @@ import { ASSETS } from '@site/src/data/portfolioData';
 import { SmartImage } from '@site/src/components/SmartImage';
 
 export const heroMetrics = [
-  { value: '14+ yrs', label: 'Distributed infrastructure' },
+  { value: '11+ yrs', label: 'Software Engineer' },
   { value: '1.4M ops/s', label: '14-region Raft throughput' },
-  { value: '99.999%', label: 'Control-plane availability' },
+  { value: '99.95%', label: 'Platform Stability' },
   { value: '40 TB', label: 'Live metadata migrated' },
 ];
 
@@ -14,16 +14,16 @@ export const heroMetrics = [
     <div className="lg:col-span-8 flex flex-col justify-between gap-gutter-lg items-start">
       <div className="flex flex-col gap-gutter-lg items-start">
         <p className="font-mono text-mono-sm text-light-primary dark:text-dark-primary m-0">
-          {'Principal Engineer · Distributed Systems · San Francisco'}
+          {'Principal Engineer · Engineering Excellence · AI-Assisted Engineering'}
         </p>
 
         <h1
           id="hero-heading"
           className="font-display font-expressive text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance max-w-2xl m-0"
-        >{'Architecting resilient storage and consensus infrastructure.'}</h1>
+        >{'Principal Engineer - Architecting OLX India, Driving Engineering Excellence'}</h1>
 
         <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-[60ch] text-pretty m-0">
-          {"I'm Elena Chen, a Principal Engineer at Aether Cloud. Over the past 14 years, I've designed multi-region storage engines, deterministic consensus layers, and high-throughput control planes serving millions of requests per second."}
+          {"I am a Principal Engineer specializing in Platform Engineering, Architecture Strategy, AI-assisted Software Delivery, and Engineering Transformation. Over the past 11+ years, I have built scalable engineering platforms, modernized ecosystems, and enabled engineering organizations to deliver software faster, more reliably, and at scale."}
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -53,10 +53,9 @@ export const heroMetrics = [
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant w-full text-label-lg">
         {[
-          { label: 'GitHub', href: 'https://github.com' },
-          { label: 'LinkedIn', href: 'https://linkedin.com' },
-          { label: 'X / Twitter', href: 'https://x.com' },
-          { label: 'Google Scholar', href: 'https://scholar.google.com' },
+          { label: 'GitHub', href: 'https://github.com/ravirawal13' },
+          { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ravi-rawal-13' },
+          { label: 'Medium', href: 'https://ravirawal13.medium.com' },
         ].map((profile) => (
           <a
             key={profile.label}
@@ -79,9 +78,9 @@ export const heroMetrics = [
       <div className="group flex-1 rounded-2xl overflow-hidden glass-bento min-h-[300px] lg:min-h-0">
         <SmartImage
           src={ASSETS.portrait}
-          alt="Portrait of Elena Chen, Principal Distributed Systems Engineer"
-          fallbackTitle="Elena Chen"
-          fallbackSubtitle="Principal Systems Engineer"
+          alt="Portrait of Ravi Rawal, Principal Engineer"
+          fallbackTitle="Ravi Rawal"
+          fallbackSubtitle="Principal Engineer"
           className="w-full h-full aspect-square lg:aspect-auto object-cover object-top transition-transform duration-surface-enter ease-surface-enter group-hover:scale-[1.02]"
         />
       </div>
