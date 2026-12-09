@@ -9,7 +9,7 @@ interface RoleDetailViewProps {
 export function RoleDetailView({ slug }: RoleDetailViewProps) {
   const role = EXPERIENCE_ROLES.find((r) => r.slug === slug) ?? EXPERIENCE_ROLES[0];
 
-  const pageTitle = `${role.company} — ${role.shortTitle} — Elena Chen`;
+  const pageTitle = `${role.company} — ${role.shortTitle} — Ravi Rawal`;
 
   return (
     <>
@@ -25,7 +25,7 @@ export function RoleDetailView({ slug }: RoleDetailViewProps) {
           description: role.lead,
           mainEntity: {
             '@type': 'Person',
-            name: 'Elena Chen',
+            name: 'Ravi Rawal',
             jobTitle: role.fullTitle,
             worksFor: {
               '@type': 'Organization',
