@@ -1,18 +1,18 @@
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
-const siteUrl = process.env.SITE_URL || 'https://echen.dev';
+const siteUrl = process.env.SITE_URL || 'https://ravirawal13.github.io';
 const rawBaseUrl = process.env.BASE_URL || '/';
 const baseUrl = rawBaseUrl.endsWith('/') ? rawBaseUrl : `${rawBaseUrl}/`;
 const [githubOwner, githubRepo] = (process.env.GITHUB_REPOSITORY || '').split('/');
 
 const config: Config = {
-  title: 'Elena Chen — Principal Distributed Systems Engineer',
-  tagline: 'Architecting resilient storage and consensus infrastructure.',
+  title: 'Ravi Rawal — Principal Engineer',
+  tagline: 'Principal Engineer | AI-Assisted Engineering | Platform Architecture | Developer Productivity | Engineering Excellence | Mobile Platform Engineering | Android • iOS • Kotlin Multiplatform',
   url: siteUrl,
   baseUrl,
-  organizationName: githubOwner || 'echen-dev',
-  projectName: githubRepo || 'echen.dev',
+  organizationName: githubOwner || 'RaviRawal13',
+  projectName: githubRepo || 'ravirawal13.github.io',
   deploymentBranch: 'gh-pages',
   trailingSlash: false,
   onBrokenLinks: 'throw',
@@ -71,15 +71,15 @@ const config: Config = {
           path: 'blog',
           blogTitle: 'Writing',
           blogDescription:
-            'Long-form notes on consensus protocols, storage engines, tail-latency mitigation, and lessons from operating large-scale distributed systems.',
+            'Principal Engineer sharing insights on engineering leadership, mobile architecture, developer productivity, automation and building high-performing teams.',
           postsPerPage: 'ALL',
           showReadingTime: true,
           onUntruncatedBlogPosts: 'ignore',
           feedOptions: {
             type: ['rss', 'atom'],
-            title: 'Elena Chen — Engineering Notes & Essays',
+            title: 'Ravi Rawal — Engineering Notes & Essays',
             description:
-              'Long-form notes on consensus protocols, storage engines, and distributed systems.',
+              'Principal Engineer sharing insights on engineering leadership, mobile architecture, developer productivity, automation and building high-performing teams.',
             xslt: true,
           },
         },
@@ -101,7 +101,7 @@ const config: Config = {
       respectPrefersColorScheme: false,
     },
     navbar: {
-      title: 'Elena Chen',
+      title: 'Ravi Rawal',
       items: [
         { to: '/#work', label: 'Work', position: 'left' },
         { to: '/experience', label: 'Experience', position: 'left' },
@@ -111,7 +111,7 @@ const config: Config = {
       ],
     },
     footer: {
-      copyright: 'Elena Chen — Principal Distributed Systems Engineer',
+      copyright: 'Ravi Rawal — Principal Engineer',
     },
   } satisfies Preset.ThemeConfig,
 };
