@@ -1,6 +1,6 @@
-# Elena Chen — Principal Distributed Systems Engineer
+# Ravi Rawal — Principal Engineer
 
-Personal website, systems architecture case studies, career timeline, and engineering blog built with [Docusaurus](https://docusaurus.io/) and Tailwind CSS.
+I am a Principal Engineer specializing in Platform Engineering, Architecture Strategy, AI-assisted Software Delivery, and Engineering Transformation. Over the past 11+ years, I have built scalable engineering platforms, modernized ecosystems, and enabled engineering organizations to deliver software faster, more reliably, and at scale.
 
 ## Local Development
 
