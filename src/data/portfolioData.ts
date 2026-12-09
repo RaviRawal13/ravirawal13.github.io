@@ -1,5 +1,5 @@
 export const ASSETS = {
-  portrait: '/img/portrait_principal_engineer.jpg',
+  portrait: '/img/ravi_rawal.png',
   diagramLight: '/img/diagram_distributed_mesh_light.jpg',
   diagramDark: '/img/diagram_distributed_mesh_dark.jpg',
 } as const;
