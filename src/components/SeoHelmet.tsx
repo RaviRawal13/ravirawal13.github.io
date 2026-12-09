@@ -20,7 +20,7 @@ export function SeoHelmet({
   title,
   description,
   type = 'website',
-  image = '/img/portrait_principal_engineer.jpg',
+  image = '/img/ravi_rawal.png',
   imageAlt = 'Elena Chen — Principal Distributed Systems Engineer',
   publishedTime,
   tags,
