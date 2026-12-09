@@ -49,7 +49,7 @@ export default function Navbar() {
           onClick={() => setMobileMenuOpen(false)}
           className="font-display font-expressive-soft text-[17px] font-semibold tracking-[-0.02em] text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change whitespace-nowrap shrink-0 no-underline hover:no-underline"
         >
-          Elena Chen
+          Ravi Rawal
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
